@@ -1,0 +1,47 @@
+#!/usr/bin/perl
+#
+# tally - counts numbers in round, square, curly, & angle braces
+#
+# TODO: add options for stdin, reading from file, output (display) options
+# Copyright 2017 Billy Lyrical
+# License: GPL
+
+use strict;
+use Term::ReadLine;
+
+my $terminal = Term::ReadLine->new('TALLY');
+$terminal->ornaments(0);
+$terminal->MinLine(undef);
+$| = 1;
+
+while () {
+   my $buf = $terminal->readline('tally: ');
+   while () {
+		my $b = $terminal->readline('');
+		last unless $b; 
+		$buf .= "$b\n"; 
+   }
+
+   print " >>>";
+   counts($buf, '(', ')');
+   counts($buf, '[', ']');
+   counts($buf, '{', '}');
+   counts($buf, '<', '>');
+   print "\n\n";
+   next;
+}
+
+sub counts {
+   my ($buf, $x, $y) = @_; # left & right brace
+   $x = '\\'.$x;
+   $y = '\\'.$y;
+   my $z = 0;
+#   map {$z += $_ }  $buf =~ m{$x\s*(\-?\d+)\s*$y}g;
+   map {$z += $_ }  $buf =~ m{$x\s*(\-?\d+(?:\.\d+)?)\s*$y}g;
+   $x =~ s/^\\//;
+   $y =~ s/^\\//;
+   print " $x$z$y ";
+}
+
+# thankyuoverymuchGoodnight
+exit 0;
