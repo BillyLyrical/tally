@@ -1,0 +1,20 @@
+The Royal Oak Tavern - Account of Master Lyrical
+In ye Year of Our Lord 1689
+
+Item: Six flagons of ye best spiced ale
+(12)      - Shillings for ye brew
+[1.5]     - Pence for ye clay pipes
+{2}       - Farthing tax for ye King's guard
+<-0.5>    - Discount given for ye chipped flagon
+
+Item: A hearty trenchere of roasted beef & bread
+(8)       - Shillings for ye meat
+[0.75]    - Pence for ye mustard & salt
+{1}       - Farthing for ye serving maid's tip
+
+Item: Lodging in ye west garret with stable room
+(15)      - Shillings for ye feather bed & coal fire
+[3.50]    - Pence for ye horse oats and hay
+<-1.0>    - Settled by swapping a ballade sheet
+
+.

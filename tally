@@ -1,47 +1,96 @@
 #!/usr/bin/perl
-#
-# tally - counts numbers in round, square, curly, & angle braces
-#
-# TODO: add options for stdin, reading from file, output (display) options
-# Copyright 2017 Billy Lyrical
-# License: GPL
+
+# tally - A stream utility to count bracketed numbers
+
+# Copyright 2017-2026 Billy Lyrical
+# License: GPL-3.0-or-later
 
 use strict;
+use warnings;
 use Term::ReadLine;
+
+if (exists $ARGV[0] and $ARGV[0] =~ m/^(-h|--help)$/) {
+print<<EOF;
+Usage:
+  tally [FILE ...]           - Read and sum numbers from files
+  cat data.txt | tally       - Read and sum numbers from a standard pipe
+  tally                      - Interactive multiline input mode
+
+Interactive Controls:
+  In interactive mode, paste your text freely. To trigger a calculation,
+  type a single dot "." on a line by itself and press Enter.
+
+Output Format:
+  Displays totals for each bracket type in order:
+  >>> (round)  [square]  {curly}  <angle>
+
+EOF
+  exit 0;
+} 
+
+# --- 1. PIPING & FILE ARGUMENT CHECK ---
+# If STDIN is not a terminal (e.g. piped from cat) OR we passed file arguments:
+
+if (!-t STDIN || @ARGV) {
+    local $/ = undef; # Set to slurp mode to read the whole input at once
+    my $buf = <>;     # Read from pipe or files in @ARGV
+    
+    if ($buf =~ /\S/) {
+        print " >>>";
+        counts($buf, '(', ')');
+        counts($buf, '[', ']');
+        counts($buf, '{', '}');
+        counts($buf, '<', '>');
+        print "\n";
+    }
+    exit 0; # Clean exit after processing the pipe
+}
+
+
+# --- 2. INTERACTIVE TERMINAL LOOP ---
+# This block only runs if we started 'tally' directly in the terminal
 
 my $terminal = Term::ReadLine->new('TALLY');
 $terminal->ornaments(0);
 $terminal->MinLine(undef);
 $| = 1;
 
-while () {
-   my $buf = $terminal->readline('tally: ');
-   while () {
-		my $b = $terminal->readline('');
-		last unless $b; 
-		$buf .= "$b\n"; 
-   }
+print "Tally Engine active. Paste your text freely.\n";
+print "Type a single dot '.' on a blank line to run the calculation.\n\n";
 
-   print " >>>";
-   counts($buf, '(', ')');
-   counts($buf, '[', ']');
-   counts($buf, '{', '}');
-   counts($buf, '<', '>');
-   print "\n\n";
-   next;
+while (1) {
+   my $buf = "";
+   
+   while (defined(my $line = $terminal->readline('tally: '))) {
+       $line =~ s/^\s+|\s+$//g; # Clean whitespace
+       last if $line eq '.';    # Trigger calculation on single dot
+       
+       $buf .= "$line\n";
+       $terminal->set_prompt('    : '); 
+   }
+   
+   $terminal->set_prompt('tally: ');
+
+   if ($buf =~ /\S/) {
+       print " >>>";
+       counts($buf, '(', ')');
+       counts($buf, '[', ']');
+       counts($buf, '{', '}');
+       counts($buf, '<', '>');
+       print "\n\n";
+   }
 }
 
 sub counts {
    my ($buf, $x, $y) = @_; # left & right brace
-   $x = '\\'.$x;
-   $y = '\\'.$y;
+   my $escaped_x = '\\'.$x;
+   my $escaped_y = '\\'.$y;
    my $z = 0;
-#   map {$z += $_ }  $buf =~ m{$x\s*(\-?\d+)\s*$y}g;
-   map {$z += $_ }  $buf =~ m{$x\s*(\-?\d+(?:\.\d+)?)\s*$y}g;
-   $x =~ s/^\\//;
-   $y =~ s/^\\//;
+
+   map { $z += $_ } $buf =~ m{$escaped_x\s*(\-?\d+(?:\.\d+)?)\s*$escaped_y}g;
+
    print " $x$z$y ";
 }
 
-# thankyuoverymuchGoodnight
+# thankyouverymuchgoodnight
 exit 0;
